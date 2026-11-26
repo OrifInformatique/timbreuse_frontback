@@ -16,9 +16,7 @@ import {
 // FUNCTIONS OUSTIDE EVENT //
 /////////////////////////////
 
-    ///////////
-    //  ???  //
-    ///////////
+// Get the ID of a selected group and all the ID of his subgroups (if there are any)
 function getGroupIds(groups, selectedId) {
     const ids = new Set();
 
@@ -50,9 +48,7 @@ function getGroupIds(groups, selectedId) {
     return ids;
 }
 
-    ///////////
-    //  ???  //
-    ///////////
+// Format the date given by the mode (Ex: week = 09.11.2026 --> 13.11.2026)
 function getDateRange(dateString, mode) {
     const [year, month, day] = dateString.split("-").map(Number);
     const date = new Date(year, month-1, day);
@@ -97,9 +93,7 @@ function getDateRange(dateString, mode) {
     };
 }
 
-///////////////////////////////////////////////////
-//  GET NAME OF USER_GROUP FROM GIVEN GROUPE_ID  //
-///////////////////////////////////////////////////
+// Search for the name of the group equal to the ID given, even if the group is a subgroup
 function getGroupName(groups, groupId) {
     for (const group of groups) {
         if (group.id === groupId) {
@@ -119,10 +113,7 @@ function getGroupName(groups, groupId) {
     return null;
 }
 
-
-//////////////////////////////////
-//  GET GROUP AND GROUP_PARENT  //
-//////////////////////////////////
+// Get the parent group ID of the group selected, but not his children
 function getGroupAndParents(groups, selectedId) {
     function findPath(groupList, path = []) {
         for (const group of groupList) {
@@ -202,7 +193,7 @@ const Events = () => {
     const [repeatDays, setRepeatDays] = useState([]);
     const [repeatEndDate, setRepeatEndDate] = useState("");
 
-    // For the handleSubmit oof the popup
+    // For the handleSubmit of the popup
     const [selectedTarget, setSelectedTarget] = useState("");
     const [selectedEventType, setSelectedEventType] = useState("");
 
@@ -320,14 +311,16 @@ const Events = () => {
     }, []);
 
 
-    /////////////////
-    //  FUNCTIONS  //
-    /////////////////
+    //////////////////////////////
+    //  FUNCTIONS / CONSTANTES  //
+    //////////////////////////////
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////
     //  RETURN THE LIST OF ALL THE USER BASE LINK BY THE ID OF THE GROUP (IF THERE'S A GROUPE SELECTED)       //
     //  UPDATE IF THE DATAS OF ALL THE USERS / GROUPS IS MODIFY, OR THAT THE ID OF THE GROUP SELECTED CHANGE  //
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    
+    // Verify which user need to be display in the select by the group selected
     const filteredUserSelect = useMemo(() => {
         // If no group is selected, then display all user
         if (selectedGroup === null) {
@@ -359,7 +352,7 @@ const Events = () => {
         ];        
     }, [dataUsers, dataGroups, selectedGroup])
 
-    // ???
+    // Verify which events needs to be displayed by the group and user selected 
     const filteredEvents = useMemo(() => {
         if (!dataEvent || !dataGroups.length) {
             return [];
@@ -417,15 +410,14 @@ const Events = () => {
 
     }, [dataEvent, dataGroups, selectedGroup, selectedUser]);
 
-
-    // ???
+    // Get the event already filtred by group/user, keep the events correspond by 
+    // the type of period and arrange them by time
     const eventsByDate = useMemo(() => {
         const { start, end } = getDateRange(currentDate, triggerButtonFilter);
 
         return filteredEvents.filter(event => event.eventDate >= start && event.eventDate <= end)
             .sort((a, b) => a.eventDate.localeCompare(b.eventDate) || a.startTime.localeCompare(b.startTime));
     }, [filteredEvents, currentDate, triggerButtonFilter]);
-
 
     // Get the data in format list
     const listItems = eventsByDate.map(event => {
@@ -452,6 +444,9 @@ const Events = () => {
             user: user ? `${user.firstName} ${user.lastName}` : getGroupName(dataGroups, event.groupId) || "Groupe inconnu"
         };
     })
+
+    // Depending of popupTypeUser, display ether selectUserGroup or selectUser
+    const selectOptions = popupTypeUser === 1 ? selectUserGroup : selectUser;
 
     // Depends what direction given (1 or -1) it will change the date display 
     function changeDate(direction) {
@@ -505,7 +500,6 @@ const Events = () => {
     function formatDate(date) {
         return date.split("-").reverse().join(".");
     }
-    
 
     // Format two date from "dd-mm-aaaa" to "Du --- au ---"
     function formatDateRange(startDate, endDate) {
@@ -522,8 +516,6 @@ const Events = () => {
         setPopupTypeUser(1);
         setPopupDisplay(null);
     }
-
-    const selectOptions = popupTypeUser === 1 ? selectUserGroup : selectUser;
 
     // Handler for when the button confirm is pressed (from popup add event)
     const handleSubmit = (e) => {

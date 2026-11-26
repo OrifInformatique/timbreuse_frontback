@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { Icon } from "@orif-informatique/react-components-library"
-// - dateMode     --> le mode d'affichage de la date (jour, semaine, mois, année)
 
 const SelectDate = ({ 
     dateString, 
@@ -63,7 +62,6 @@ const SelectDate = ({
                 <Icon name="chevron-double-left" size="10"/>
             </button>
             
-            {/*<div className="border-1 border-color-black basis-1/4 p-4 h-lg text-center text-xl">*/}
             <div className="border-1 border-color-black p-4 h-lg text-center text-xl flex items-center sm:justify-center">
                 {formatDate(dateString, dateMode)}
             </div>
