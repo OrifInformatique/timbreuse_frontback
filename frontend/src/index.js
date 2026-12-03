@@ -47,7 +47,7 @@ root.render(
                 >
                     <Route
                         index
-                        element={<Events />}
+                        element={<Home />}
                     />
 
                     <Route
@@ -111,6 +111,11 @@ root.render(
                     <Route
                         path="/planning"
                         element={<Planning />}
+                    />
+
+                    <Route
+                        path="/events"
+                        element={<Events />}
                     />
                 </Route>
             </Routes>
