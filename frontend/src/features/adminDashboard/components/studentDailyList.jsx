@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import TableLigne from "./tableLigne";
+import PresenceTableLine from "./presenceTableLigne";
 
-// Récupère la variable nécessaire
-// - titleList      --> Titre de la liste
-// - listStudent    --> Liste des étudiants
-// - typeList       --> Le type de liyte (0 pour présent, 1 pour absent, 2 pour excusé)
+// Get the necessary variables
+// - titleList      --> Title of the list
+// - listStudent    --> List of students
+// - typeList       --> The type of list (0 for present, 1 for absent, 2 for excused)
 const StudentDailyList = ({
     titleList = "Nom de la liste",
     listStudent = [],
@@ -21,17 +21,35 @@ const StudentDailyList = ({
                     >
                         {typeList === 0 ?
                             student.presence === 0 ? 
-                                <TableLigne id={student.id} surname={student.surname} name={student.name} presence={student.presence} reason={student.reason}></TableLigne>
+                                <PresenceTableLine 
+                                    id={student.id} 
+                                    surname={student.surname} 
+                                    name={student.name} 
+                                    presence={student.presence} 
+                                    reason={student.reason}
+                                />
                             : ""
                         
                         : typeList === 1 ?
                             student.presence === 1 && student.reason === "" ? 
-                                <TableLigne id={student.id} surname={student.surname} name={student.name} presence={student.presence} reason={student.reason}></TableLigne>
+                                <PresenceTableLine 
+                                    id={student.id} 
+                                    surname={student.surname} 
+                                    name={student.name} 
+                                    presence={student.presence} 
+                                    reason={student.reason}
+                                />
                             : ""
                         
                         : typeList === 2 ?
                             student.presence === 1 && student.reason !== "" ? 
-                                <TableLigne id={student.id} surname={student.surname} name={student.name} presence={student.presence} reason={student.reason}></TableLigne>
+                                <PresenceTableLine 
+                                    id={student.id} 
+                                    surname={student.surname} 
+                                    name={student.name} 
+                                    presence={student.presence} 
+                                    reason={student.reason}
+                                />
                             : ""
                         
                         : ""}

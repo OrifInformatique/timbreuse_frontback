@@ -2,15 +2,14 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "@orif-informatique/react-components-library";
 
-// Récupère les variables nécessaires :
-// - id         --> id de l'utilisateur
-// - surname    --> nom de l'utilisateur
-// - name       --> prénom de l'utilisateur
-// - presence   --> si l'utilisateur est présent ou non ('0' pour présent, '1' pour absent)
-// - reason     --> La raison si l'utilisateur est absent (utilisé si l'utilisateur est absent et que le champs n'est pas vide)
+// Get the necessary variables :
+// - id         --> Id of the user
+// - surname    --> Surname of the user
+// - name       --> Name of the user
+// - presence   --> If the user is present or not ('0' for present, '1' for absent)
+// - reason     --> The reason if the user is absent (used if the user is absent and the field is not empty)
 
-// Renommer en PresenceTableLine
-const TableLigne = ({
+const PresenceTableLine = ({
     id = 0,
     surname = "nom",
     name = "prénom",
@@ -19,19 +18,21 @@ const TableLigne = ({
 }) => {
 
     let content;
-    let edit = <><Icon name="meatballs" size="8"></Icon></>
+    let edit = <>   
+            <Icon name="meatballs" size="8" />  
+        </>
 
     if (presence === 0) {
         content = <>
-            <Icon color="primary" name="check" size="8"></Icon>
+            <Icon color="primary" name="check" size="8" />
         </>
     } else if (presence === 1 && reason === "") {
         content = <>
-            <Icon color="danger" name="cross" size="8"></Icon>
+            <Icon color="danger" name="cross" size="8" />
         </>
     } else if (presence === 1 && reason !== "") {
         content = <>
-            <Icon color="primary" name="history" size="8"></Icon>
+            <Icon color="primary" name="history" size="8" />
         </>
     }
 
@@ -51,5 +52,5 @@ const TableLigne = ({
     </>);
 }
 
-export default TableLigne;
+export default PresenceTableLine;
 
