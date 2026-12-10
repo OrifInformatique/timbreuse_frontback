@@ -14,9 +14,9 @@ const PlanningComponent = ({
 
     const formatDate = (date) => {
         if (!date) return "";
-        const [jour, mois, annee] = date.split(".");
-    
-        return `${annee}-${mois}-${jour}`;
+        const [day, month, year] = date.split(".");
+
+        return `${year}-${month}-${day}`;
     };
     
     const FULL_TIME_MINUTES = 41 * 60; // 41 hours in minutes
@@ -25,6 +25,10 @@ const PlanningComponent = ({
     const [titrePlanning, setTitrePlanning] = useState(titlePlanning);
     const [days, setDays] = useState(dataPlanning?.days || []);
 
+
+    //////////////////
+    //  USE_EFFECT  //
+    //////////////////
 
     useEffect(() => {
         setDateDebut(formatDate(startingDatePlanning));
@@ -96,8 +100,6 @@ const PlanningComponent = ({
         </div>
 
     </>);
-
-
 };
     
 
