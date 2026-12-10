@@ -4,13 +4,19 @@ import { useTranslation } from 'react-i18next';
 import { getItems, modifyItem, deleteItem, restoreItem, hardDeleteItem } from './api/api';
 import ItemForm from './itemForm';
 import ItemDetail from './itemDetail';
-import { apiErrorMessage } from '../auth/apiError';
+import { apiErrorMessage, logApiError } from '../auth/apiError';
 import { Button, PopUp, List } from '@orif-informatique/react-components-library';
 import useAuthStore from '../auth/authStore';
 
 const Items = () => {
     const { t } = useTranslation('items');
     const hasPermission = useAuthStore((state) => state.hasPermission);
+    // Updating, deleting and restoring need the "-self" permission (own items
+    // only) or the "-all" one (every item). The list shows an action for every
+    // row: on another user's item, a "-self" permission gets a 403 from the
+    // backend, shown as an error. Restoring undoes a deletion: delete permissions.
+    const canUpdate = useAuthStore((state) => state.hasPermission("item:update-self") || state.hasPermission("item:update-all"));
+    const canDelete = useAuthStore((state) => state.hasPermission("item:delete-self") || state.hasPermission("item:delete-all"));
     const [items, setItems] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -68,7 +74,7 @@ const Items = () => {
             await action();
             await fetchItems();
         } catch (err) {
-            console.error("Item action failed:", err);
+            logApiError("Item action failed:", err);
             showRequestError(err, t("action_error", "The action failed."));
         }
     }, [fetchItems, showRequestError, t]);
@@ -80,12 +86,17 @@ const Items = () => {
     const actions = useMemo(() => ({
         // Clicking a row opens its detail
         view: { permission: "item:read", onClick: (row) => { setSelectedItem(originalItem(row)); setItemOpen(true); } },
-        edit: { permission: "item:update", onClick: (row) => { setSelectedItem(originalItem(row)); setFormOpen(true); } },
-        delete: { permission: "item:delete", onClick: (item) => runAction(() => deleteItem(item.id)) },
-        restore: { permission: "item:update", onClick: (item) => runAction(() => restoreItem(item.id)) },
-        hardDelete: { permission: "item:delete", onClick: (item) => runAction(() => hardDeleteItem(item.id)) },
+        // An action left out is not shown
+        ...(canUpdate && {
+            edit: { onClick: (row) => { setSelectedItem(originalItem(row)); setFormOpen(true); } },
+        }),
+        ...(canDelete && {
+            delete: { onClick: (item) => runAction(() => deleteItem(item.id)) },
+            restore: { onClick: (item) => runAction(() => restoreItem(item.id)) },
+            hardDelete: { onClick: (item) => runAction(() => hardDeleteItem(item.id)) },
+        }),
         viewDeleted: { permission: "item:read" },
-    }), [runAction, originalItem]);
+    }), [runAction, originalItem, canUpdate, canDelete]);
 
     return (
         <div>
