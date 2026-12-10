@@ -1072,7 +1072,7 @@ const Events = () => {
                             </button>
 
                             <button type="submit">
-                                Ajouter
+                                Enregistrer
                             </button>
                         </div>
                     </form>
