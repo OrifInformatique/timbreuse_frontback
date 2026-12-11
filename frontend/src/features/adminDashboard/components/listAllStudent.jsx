@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import TableLigneResumeLog from "./tableLigneResumeLog";
 
-// Récupère la variable nécessaire
-// - listStudent    --> Liste des étudiants
+// Get the necessary variable
+// - listStudent    --> List of students
 const ListAllStudent = ({
     listStudent = []
 }) => {
@@ -15,8 +15,14 @@ const ListAllStudent = ({
                         key={student.id}
                         className={"bg-gray-200"}
                     >
-                        {/*Composant qui représente une ligne de la liste*/}
-                        <TableLigneResumeLog id={student.id} surname={student.surname} name={student.name} errorFound={student.errorFound} workTime={student.workTime}></TableLigneResumeLog>
+                        {/*Component representing a row in the list*/}
+                        <TableLigneResumeLog 
+                            id={student.id} 
+                            surname={student.surname} 
+                            name={student.name} 
+                            errorFound={student.errorFound} 
+                            workTime={student.workTime}
+                        />
                     </tr>
                 ))}
             </tbody>

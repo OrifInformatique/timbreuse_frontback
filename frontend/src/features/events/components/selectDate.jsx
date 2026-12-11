@@ -16,6 +16,11 @@ const SelectDate = ({
         const formatFullDate = (date) => `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
         const formatShortDate = (date) => `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${String(date.getFullYear()).slice(-2)}`;
 
+        // Depending of the type, it displays the date in different formats: 
+        // day --> from "2026-11-11" to "11.11.2026"
+        // week --> from "2026-11-11" to "09.11.26 - 13.11.26"
+        // month --> from "2026-11-11" to "Novembre 2026"
+        // year --> from "2026-11-11" to "2026"
         switch(type) {
             case "day":
                 return formatFullDate(currentDate);

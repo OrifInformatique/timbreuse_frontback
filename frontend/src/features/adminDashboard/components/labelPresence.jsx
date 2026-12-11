@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Icon } from "@orif-informatique/react-components-library";
 
-// Récupère les variables nécessaires 
-// - studentPresence        --> 0 si présent, 1 si absent
-// - studentReason          --> Motif de l'absence
+// Get the necessary variables
+// - studentPresence        --> 0 if present, 1 if absent
+// - studentReason          --> Reason for absence
 const LabelPresence = ({
     studentPresence = 0,
     studentReason = ""

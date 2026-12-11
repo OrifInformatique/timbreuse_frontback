@@ -4,12 +4,19 @@ import { useTranslation } from 'react-i18next';
 import { getItems, modifyItem, deleteItem, restoreItem, hardDeleteItem } from './api/api';
 import ItemForm from './itemForm';
 import ItemDetail from './itemDetail';
+import { apiErrorMessage, logApiError } from '../auth/apiError';
 import { Button, PopUp, List } from '@orif-informatique/react-components-library';
 import useAuthStore from '../auth/authStore';
 
 const Items = () => {
     const { t } = useTranslation('items');
     const hasPermission = useAuthStore((state) => state.hasPermission);
+    // Updating, deleting and restoring need the "-self" permission (own items
+    // only) or the "-all" one (every item). The list shows an action for every
+    // row: on another user's item, a "-self" permission gets a 403 from the
+    // backend, shown as an error. Restoring undoes a deletion: delete permissions.
+    const canUpdate = useAuthStore((state) => state.hasPermission("item:update-self") || state.hasPermission("item:update-all"));
+    const canDelete = useAuthStore((state) => state.hasPermission("item:delete-self") || state.hasPermission("item:delete-all"));
     const [items, setItems] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -18,51 +25,78 @@ const Items = () => {
     const [selectedItem, setSelectedItem] = useState(null);
     const [itemOpen, setItemOpen] = useState(false);
 
+    const showRequestError = useCallback((err, fallback) => {
+        const isUnauthenticated = err?.response?.status === 401 && !useAuthStore.getState().user;
+        if (!isUnauthenticated) setError(apiErrorMessage(err, fallback));
+    }, []);
+
     // Fetch items on mount and when showDeleted changes.
     // Cleanup ignores stale responses to prevent race conditions.
     useEffect(() => {
         let ignore = false;
         setIsLoading(true);
         setError(null);
-        getItems(showDeleted ? 'all' : 'active')
+        getItems(showDeleted ? 'ALL' : 'ACTIVE')
             .then((data) => {
                 if (!ignore) setItems(data);
             })
             .catch((err) => {
-                if (!ignore) setError(err.message || t("fetch_error", "Failed to load items."));
+                if (!ignore) showRequestError(err, t("fetch_error", "Failed to load items."));
             })
             .finally(() => {
                 if (!ignore) setIsLoading(false);
             });
         return () => { ignore = true; };
-    }, [showDeleted]);
+    }, [showDeleted, showRequestError, t]);
 
     // Imperative refresh for event handlers (after mutations).
     const fetchItems = useCallback(async () => {
         setIsLoading(true);
         setError(null);
         try {
-            const data = await getItems(showDeleted ? 'all' : 'active');
+            const data = await getItems(showDeleted ? 'ALL' : 'ACTIVE');
             setItems(data);
         } catch (err) {
-            setError(err.message || t("fetch_error", "Failed to load items."));
+            showRequestError(err, t("fetch_error", "Failed to load items."));
         } finally {
             setIsLoading(false);
         }
-    }, [showDeleted, t]);
+    }, [showDeleted, showRequestError, t]);
 
     useEffect(() => {
         fetchItems();
     }, [fetchItems]);
 
+    // Runs a list action, then reloads the list; shows the error if it fails
+    // (e.g. 403 when the user is not the author of the item)
+    const runAction = useCallback(async (action) => {
+        try {
+            await action();
+            await fetchItems();
+        } catch (err) {
+            logApiError("Item action failed:", err);
+            showRequestError(err, t("action_error", "The action failed."));
+        }
+    }, [fetchItems, showRequestError, t]);
+
+    // The list shows items formatted for display (dates, author name): the
+    // detail view and the form get the original item
+    const originalItem = useCallback((row) => items.find((item) => item.id === row.id) ?? row, [items]);
+
     const actions = useMemo(() => ({
-        // TODO: Replace hardcoded edit with a proper edit form/modal
-        edit: { permission: "item:update", onClick: (item) => { setSelectedItem(item); setFormOpen(true); } },
-        delete: { permission: "item:delete", onClick: (item) => deleteItem(item.id).then(() => fetchItems()).catch((err) => console.error("Delete failed:", err)) },
-        restore: { permission: "item:write", onClick: (item) => restoreItem(item.id).then(() => fetchItems()).catch((err) => console.error("Restore failed:", err)) },
-        hardDelete: { permission: "item:delete", onClick: (item) => hardDeleteItem(item.id).then(() => fetchItems()).catch((err) => console.error("Hard delete failed:", err)) },
+        // Clicking a row opens its detail
+        view: { permission: "item:read", onClick: (row) => { setSelectedItem(originalItem(row)); setItemOpen(true); } },
+        // An action left out is not shown
+        ...(canUpdate && {
+            edit: { onClick: (row) => { setSelectedItem(originalItem(row)); setFormOpen(true); } },
+        }),
+        ...(canDelete && {
+            delete: { onClick: (item) => runAction(() => deleteItem(item.id)) },
+            restore: { onClick: (item) => runAction(() => restoreItem(item.id)) },
+            hardDelete: { onClick: (item) => runAction(() => hardDeleteItem(item.id)) },
+        }),
         viewDeleted: { permission: "item:read" },
-    }), [fetchItems]);
+    }), [runAction, originalItem, canUpdate, canDelete]);
 
     return (
         <div>
@@ -88,6 +122,7 @@ const Items = () => {
             <List
                 items={items.map((item) => ({
                     ...item,
+                    author: item.author ? `${item.author.firstName ?? ''} ${item.author.lastName ?? ''}`.trim() : t("unknown_author", "Unknown author"),
                     createdAt: new Date(item.createdAt).toLocaleString(),
                     updatedAt: new Date(item.updatedAt).toLocaleString(),
                 }))}

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 
-// Récupère les variables nécessaires 
-// - titre      --> text à afficher
+// Get the necessary variables
+// - titre      --> text to display
 const Subtitle = ({
     sousTitre = "sous-titre"
 }) => {

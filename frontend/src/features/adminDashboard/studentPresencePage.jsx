@@ -5,6 +5,9 @@ import TableDailyHour from "./components/tableDailyHour";
 import LabelPresence from "./components/labelPresence";
 import { Button, Title } from "@orif-informatique/react-components-library";
 
+/****************************************************/
+/*      ADMINDASHBOARD-STUDENT_PRESENCE_PAGE        */
+/****************************************************/
 
 const AdminDashboardStudentPresentPage = () => {
 
@@ -15,7 +18,11 @@ const AdminDashboardStudentPresentPage = () => {
     const [dateDisplayed, setDateDisplayed] = useState(() => {
         return localStorage.getItem("selectedDate") || "2026-01-19"});
   
-    // Il va récupérer la variable data dans le json via le dataService.js
+
+    //////////////////
+    //  USE_EFFECT  //
+    //////////////////
+
     useEffect(() => {
         getAdminData(dateDisplayed, idUser).then(setData);
     }, [dateDisplayed]);
@@ -28,36 +35,63 @@ const AdminDashboardStudentPresentPage = () => {
         localStorage.setItem("idUser", idUser);
     }, [idUser]);
 
-    // Récupère l'id utilisé dans la route pour la page et va chercher dans data le bénéficiaire qui correspond à l'id
+    // Get the ID used in the URL route and go search for the corresponding beneficiary in the data
     const {id} = useParams();
     
-    // Si data n'a aucune donnée, il n'affiche qu'un chargement
-    if (!data) return <div>Chargement...</div>
-    
+
+    /////////////////////
+    //  NO DATA FOUND  //
+    /////////////////////
+
+    // If no data was found, it displays a loading
+    if (!data) {
+        return (<>
+            <div>Loading...</div>
+        </>);
+    }
+
     const student = data.listStudent.find(
         (s) => s.id === Number(id)
     );
 
-    // Si aucun bénéficiaire correspond à l'id, il affiche que le bénéficiaire est introuvable
-    if (!student) return <div>Bénéficiaire introuvable</div>
+    // If no beneficiary corresponds to the id, it displays that the beneficiary is not found
+    if (!student) {
+        return(<>
+            <div>Beneficiary not found</div>
+        </>);
+    }
+
+
+    ////////////////
+    //  FRONTEND  //
+    ////////////////
 
     return (<>
-    
-        {/*Titre de la page*/}
         <div className="flex flex-row justify-center my-10 items-center">
-            <Title titre={"Présence : " + student.name + " " + student.surname}></Title>
-            <Button className="p-3 md:ml-10" variant="secondary" label="Présence du jour" onClick={() => navigate("/admin-dashboard-daily")}></Button>
-        </div>    
+            <Title>{"Présence : " + student.name + " " + student.surname}</Title>
+            <Button 
+                className="p-3 md:ml-10" 
+                variant="secondary" 
+                label="Présence du jour" 
+                onClick={() => navigate("/admin-dashboard-daily")}
+            />
+        </div>   
+
         <div className="flex flex-col md:flex-row items-center md:justify-center my-20 md:py-20 md:contend-around gap-5">
 
-            {/*Cette balise affiche l'état de présence de l'utilisateur, s'il est présent, absent ou excusé*/}
-            <LabelPresence studentPresence={student.presence} studentReason={student.reason}></LabelPresence>
+            {/*Show the state of the user's presence, whether they are present, absent, or excused*/}
+            <LabelPresence 
+                studentPresence={student.presence} 
+                studentReason={student.reason}
+            />
 
-            {/*Cette balise contient un composant qui affiche l'heure de travail demandé du jour et le temps de travail effectué en temps réel*/}
+            {/*This div contains a component that displays the requested working hours for the day and the actual working time in real-time*/}
             <div className="flex mx-5">
-                <TableDailyHour dailyHourNeeded={student.dailyHourNeeded} dailyLogs={student.dailyLogs}></TableDailyHour>
+                <TableDailyHour 
+                    dailyHourNeeded={student.dailyHourNeeded} 
+                    dailyLogs={student.dailyLogs}
+                />
             </div>
-            {/*<LabelMotif studentPresence={student.presence} studentReason={student.reason}></LabelMotif>*/} 
         </div>
     </>);
 }
