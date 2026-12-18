@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- The template: its version, dependencies and build plugins are in
+         template/pom.xml, never modified in an application. Only the version
+         below changes, when the template is updated: don't change it to set
+         the application's version (see below). -->
+    <parent>
+        <groupId>ch.sectioninformatique</groupId>
+        <artifactId>spring-template-parent</artifactId>
+        <version>1.2.0</version>
+        <relativePath>template/pom.xml</relativePath>
+    </parent>
+
+    <!-- The application: set its own artifactId, name and description. -->
+    <artifactId>app-backend</artifactId>
+    <!-- The application's version. Without a <version> here, the application
+         has the template's version (the one of the <parent> block above),
+         which also names the jar (app-backend-<version>.jar). To give the
+         application its own version, uncomment the next line and set it: -->
+    <!-- <version>1.0.0-SNAPSHOT</version> -->
+    <name>app-backend</name>
+    <description>Backend of an application based on template_frontback</description>
+
+    <!-- Dependencies of the application only (the template's are inherited) -->
+    <dependencies>
+    </dependencies>
+</project>
